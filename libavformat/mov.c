@@ -14293,7 +14293,7 @@ static int mov_read_seek(AVFormatContext *s, int stream_index, int64_t sample_ti
             mc->next_root_atom = 0;
             timestamp = av_rescale_q(seek_timestamp, s->streams[stream_index]->time_base, st->time_base);
             target    = av_rescale_q(recovery_target, s->streams[stream_index]->time_base, st->time_base);
-            sample = mov_seek_stream(s, st, timestamp, target, flags);
+            sample = mov_seek_stream(s, st, timestamp, target, flags | AVSEEK_FLAG_ANY);
             if (sample >= 0)
                 sti->skip_samples = mov_get_skip_samples(st, sample);
 
