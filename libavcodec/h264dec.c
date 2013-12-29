@@ -514,8 +514,6 @@ static av_cold void h264_decode_flush(AVCodecContext *avctx)
     h->mb_y = 0;
     h->non_gray = 0;
 
-    ff_h264_free_tables(h);
-    h->context_initialized = 0;
     h->sps_history.can_reset = 1;
 
     if (FF_HW_HAS_CB(avctx, flush))
