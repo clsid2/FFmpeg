@@ -697,8 +697,11 @@ static int get_pixel_format(AVCodecContext *avctx)
     *fmtp = AV_PIX_FMT_NONE;
 
     /* the negotiated hwaccel can only be kept if the underlying pixel
-     * format did not change, otherwise its surfaces have the wrong format */
-    if (pix_fmt == avctx->sw_pix_fmt)
+     * format did not change and the new maximum frame size still fits its
+     * surfaces */
+    if (pix_fmt == avctx->sw_pix_fmt &&
+        avctx->coded_width  <= s->hwaccel_width &&
+        avctx->coded_height <= s->hwaccel_height)
         for (int i = 0; pix_fmts[i] != pix_fmt; i++)
             if (pix_fmts[i] == avctx->pix_fmt) {
                 s->pix_fmt = pix_fmt;
@@ -720,6 +723,8 @@ static int get_pixel_format(AVCodecContext *avctx)
     }
 
     s->pix_fmt = pix_fmt;
+    s->hwaccel_width  = avctx->coded_width;
+    s->hwaccel_height = avctx->coded_height;
     avctx->pix_fmt = ret;
 
     av_log(avctx, AV_LOG_DEBUG, "AV1 decode get format: %s.\n",
@@ -1226,6 +1231,13 @@ static int get_current_frame(AVCodecContext *avctx)
             av_log(avctx, AV_LOG_ERROR, "Failed to get pixel format.\n");
             return ret;
         }
+
+        /* the new hwaccel session knows none of the old references, and a
+         * shown key frame invalidates them anyway */
+        if (!ret && s->raw_frame_header->frame_type == AV1_FRAME_KEY &&
+            s->raw_frame_header->show_frame)
+            for (int i = 0; i < AV1_NUM_REF_FRAMES; i++)
+                av1_frame_unref(&s->ref[i]);
 
         if (!ret && FF_HW_HAS_CB(avctx, decode_params)) {
             ret = FF_HW_CALL(avctx, decode_params, AV1_OBU_SEQUENCE_HEADER,
