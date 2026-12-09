@@ -385,7 +385,8 @@ OBJS-$(CONFIG_MCA_DEMUXER)               += mca.o
 OBJS-$(CONFIG_MATROSKA_HAALI_DEMUXER)    += matroskadec_haali.o matroska.o \
                                             MatroskaParser.o \
                                             isom_tags.o rmsipr.o flac_picture.o \
-                                            oggparsevorbis.o vorbiscomment.o dovi_isom.o
+                                            vorbis/comment/reader.o vorbis/comment/writer.o \
+                                            dovi_isom.o
 OBJS-$(CONFIG_MCC_DEMUXER)               += mccdec.o subtitles.o
 OBJS-$(CONFIG_MCC_MUXER)                 += mccenc.o
 OBJS-$(CONFIG_MD5_MUXER)                 += hashenc.o
